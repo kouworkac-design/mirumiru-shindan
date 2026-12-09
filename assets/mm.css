@@ -1,0 +1,22 @@
+/* 結果ページの広告エリア。色は各診断のテーマ変数（--card など）に合わせる */
+#mm-ads{margin:28px 0 0}
+#mm-ads[hidden],#mm-adsense-result[hidden]{display:none!important}
+.mm-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mm-head h3{font-size:18px;margin:0}
+.mm-pr,.mm-tag{display:inline-block;font-size:12px;font-weight:700;line-height:1.6;border:1px solid currentColor;border-radius:4px;padding:0 6px;opacity:.85}
+.mm-list{display:grid;gap:12px}
+.mm-ad{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start;padding:14px;border-radius:var(--r,12px);border:2px solid var(--line,#111);background:var(--card,#fff);color:var(--cardink,#111);text-decoration:none;position:relative}
+.mm-ad:not(:has(.mm-img)){grid-template-columns:minmax(0,1fr)}
+.mm-ad:focus-visible{outline:3px solid var(--acc,#e6002d);outline-offset:3px}
+.mm-img{width:96px;height:96px;object-fit:contain;border-radius:8px;background:#fff}
+.mm-tx{display:grid;gap:4px;justify-items:start}
+.mm-tag{font-size:11px}
+.mm-name{font-size:17px;line-height:1.4}
+.mm-intro{font-size:15px}
+.mm-desc{font-size:13px;opacity:.75}
+.mm-btn{margin-top:6px;display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;border-radius:var(--r,12px);background:var(--acc,#e6002d);color:var(--accink,#fff);font-weight:700;font-size:15px}
+.mm-px{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.mm-note{font-size:12px;opacity:.65;margin:8px 0 0}
+#mm-adsense-result{margin:28px 0 0;text-align:center}
+.mm-sense-label{font-size:12px;opacity:.6;margin:0 0 4px}
+@media (max-width:420px){.mm-ad{grid-template-columns:72px minmax(0,1fr);gap:10px;padding:12px}.mm-img{width:72px;height:72px}}

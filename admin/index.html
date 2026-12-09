@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>管理画面｜みるみる診断</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <b>みるみる診断 管理画面</b>
+  <nav id="tabs">
+    <button data-tab="dash" class="on">分析</button>
+    <button data-tab="ads">広告</button>
+    <button data-tab="asps">ASP</button>
+    <button data-tab="sense">AdSense</button>
+  </nav>
+  <span id="me" class="muted"></span>
+</header>
+
+<main>
+  <!-- 分析 -->
+  <section id="tab-dash">
+    <div class="row">
+      <h1>分析ダッシュボード</h1>
+      <label>期間
+        <select id="range">
+          <option value="today">今日</option>
+          <option value="7d">7日間</option>
+          <option value="30d" selected>30日間</option>
+          <option value="month">今月</option>
+          <option value="lastmonth">先月</option>
+          <option value="all">全期間</option>
+        </select>
+      </label>
+      <span id="rangeTxt" class="muted"></span>
+    </div>
+    <p class="notice" id="statNote"></p>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><h2>日別の推移</h2><div id="chartDaily" class="chart"></div></div>
+    <div class="panel"><h2>月別の推移</h2><div id="chartMonthly" class="chart"></div></div>
+    <div class="grid2">
+      <div class="panel"><h2>診断コンテンツ別ランキング</h2><div id="tblDiag"></div></div>
+      <div class="panel"><h2>広告案件別クリック数ランキング</h2><div id="tblAd"></div></div>
+      <div class="panel"><h2>ASP別</h2><div id="tblAsp"></div></div>
+      <div class="panel"><h2>診断結果別</h2>
+        <label>診断 <select id="resDiag"></select></label>
+        <div id="tblRes"></div></div>
+    </div>
+  </section>
+
+  <!-- 広告 -->
+  <section id="tab-ads" hidden>
+    <div class="row">
+      <h1>広告案件</h1>
+      <button id="newAd" class="primary">＋ 新しい広告</button>
+      <button id="exportCsv">CSV書き出し</button>
+      <label class="btnlike">CSV取り込み<input type="file" id="importCsv" accept=".csv,text/csv" hidden></label>
+    </div>
+    <div class="row filters">
+      <label>ASP <select id="fAsp"><option value="">すべて</option></select></label>
+      <label>診断 <select id="fDiag"><option value="">すべて</option></select></label>
+      <label>公開 <select id="fPub"><option value="">すべて</option><option value="1">公開中</option><option value="0">非公開</option></select></label>
+      <input id="fText" type="search" placeholder="広告名で検索">
+    </div>
+    <p class="muted">表示順は ▲▼ で入れ替えます（結果ページには上から順に表示）。変更はすぐにサイトへ反映されます。</p>
+    <div id="adList"></div>
+  </section>
+
+  <!-- ASP -->
+  <section id="tab-asps" hidden>
+    <div class="row"><h1>ASP</h1><button id="newAsp" class="primary">＋ ASPを追加</button></div>
+    <p class="muted">広告リンク・画像に使えるドメインをASPごとに決めます。ここにないドメインのURLは登録できません。ASPのログイン情報はここには保存しません。</p>
+    <div id="aspList"></div>
+  </section>
+
+  <!-- AdSense -->
+  <section id="tab-sense" hidden>
+    <h1>Google AdSense</h1>
+    <p class="muted">アフィリエイト広告とは別の広告枠です。審査に通ったら、AdSenseの管理画面に出る「サイト運営者ID」と「広告ユニットID」を入れてください。HTMLを直接貼る欄はありません（安全のため、公式タグの形で自動生成します）。</p>
+    <form id="senseForm" class="panel form">
+      <label><input type="checkbox" name="enabled"> AdSense枠を表示する</label>
+      <label>サイト運営者ID <input name="client" placeholder="ca-pub-0000000000000000"></label>
+      <label>結果ページ用 広告ユニットID <input name="result" placeholder="1234567890"></label>
+      <label>トップページ用 広告ユニットID（将来用） <input name="top" placeholder="1234567890"></label>
+      <button class="primary">保存</button>
+    </form>
+  </section>
+</main>
+
+<!-- 広告の編集 -->
+<dialog id="adDlg">
+  <form id="adForm" method="dialog" class="form">
+    <h2 id="adDlgTtl">広告</h2>
+    <div class="two">
+      <label>広告名 <input name="name" required maxlength="100"></label>
+      <label>ASP <select name="asp" required></select></label>
+    </div>
+    <label>広告リンクURL（ASPが発行したURLをそのまま） <input name="url" required></label>
+    <label>広告画像URL（任意） <input name="image_url"></label>
+    <label>計測用画像URL（任意・A8の1px画像など） <input name="pixel_url"></label>
+    <label>紹介文（結果に合わせたひとこと） <textarea name="intro" maxlength="300" rows="2"></textarea></label>
+    <label>説明文 <textarea name="description" maxlength="300" rows="2"></textarea></label>
+    <fieldset>
+      <legend>表示する診断・結果</legend>
+      <div id="targets"></div>
+      <div class="row">
+        <select id="tDiag"></select>
+        <button type="button" id="tAdd">この診断を追加</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>対応ジャンル（診断・結果を指定しない広告は、同じジャンルの診断に表示）</legend>
+      <div id="genreBox" class="chips"></div>
+      <input id="genreNew" placeholder="ジャンルを追加して Enter">
+    </fieldset>
+    <div class="two">
+      <label>表示順（小さいほど上） <input name="sort" type="number"></label>
+      <label class="chk"><input type="checkbox" name="published"> 公開する</label>
+    </div>
+    <p id="adErr" class="err"></p>
+    <div class="row end">
+      <button type="button" id="adCancel">キャンセル</button>
+      <button class="primary" id="adSave" value="save">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ASPの編集 -->
+<dialog id="aspDlg">
+  <form id="aspForm" method="dialog" class="form">
+    <h2>ASP</h2>
+    <div class="two">
+      <label>ID（半角英数字） <input name="id" required maxlength="32"></label>
+      <label>名前 <input name="name" required maxlength="60"></label>
+    </div>
+    <label>リンクに使えるドメイン（1行に1つ、サブドメインも含む） <textarea name="link_domains" rows="3"></textarea></label>
+    <label>画像に使えるドメイン（1行に1つ） <textarea name="image_domains" rows="3"></textarea></label>
+    <label>メモ <input name="note" maxlength="300"></label>
+    <label class="chk"><input type="checkbox" name="enabled"> 有効</label>
+    <p id="aspErr" class="err"></p>
+    <div class="row end"><button type="button" id="aspCancel">キャンセル</button><button class="primary">保存</button></div>
+  </form>
+</dialog>
+
+<div id="toast" hidden></div>
+<script src="admin.js"></script>
+</body>
+</html>

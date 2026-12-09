@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あなたが今読みたい漫画診断｜みるみる診断</title>
+<meta name="description" content="今の気分と好みから、12ジャンルの中で「今のあなた」に刺さる漫画のタイプと、おすすめの3作品を紹介します。">
+<meta property="og:title" content="あなたが今読みたい漫画診断">
+<meta property="og:description" content="今の気分と好みから、12ジャンルの中で「今のあなた」に刺さる漫画のタイプと、おすすめの3作品を紹介します。">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://mirumiru-shindan.pages.dev/manga/">
+<meta property="og:url" content="https://mirumiru-shindan.pages.dev/manga/">
+<meta property="og:image" content="https://mirumiru-shindan.pages.dev/manga/ogp.png">
+<meta property="og:site_name" content="みるみる診断">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* VOICE: 遊び心のあるゲームの「結果発表」。短い文、断定口調、ニヤッとできる一言
+   IDEA: 診断ごとの世界観（武器庫、魔導書、ステータス画面）の中で答えていく
+   PICTURE: 結果アイコンを並べた棚 → 結果では1つを大きく、レア度つきで
+   COLOUR and TYPE: 診断データの theme が全色を決める。見出しは太い和文ディスプレイ書体
+   LAYOUT: 1カラム中心、最大 760px。スマホ縦持ち優先 */
+:root{--bg:#ffffff;--ink:#111111;--field:#ffd500;--fieldink:#111111;--card:#ffffff;--cardink:#111111;--acc:#e6002d;--accink:#ffffff;--slot:rgba(17,17,17,.07);--slot2:#fff7cc;--line:#111111;--shadow:#111111;--r:12px;--fh:"RocknRoll One","Hiragino Sans","Yu Gothic",sans-serif;--fb:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--fb);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--fh);font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+button,a.btn{font:inherit;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+.small{font-size:13px;opacity:.75}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:var(--r);border:2px solid var(--ink);background:var(--card);color:var(--cardink);text-decoration:none;font-weight:700}
+.btn.main{background:var(--acc);color:var(--accink);border-color:var(--acc);font-size:18px;min-height:56px;padding:12px 32px;box-shadow:0 4px 0 var(--shadow)}
+.btn:focus-visible,.ch:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.btn:active{transform:translateY(2px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="mm-diag" content="manga">
+<link rel="stylesheet" href="../assets/mm.css">
+<script src="../assets/mm.js" defer></script>
+</head>
+<body>
+<style>.prbar{background:#111;color:#fff;font-size:12px;text-align:center;padding:6px 12px;line-height:1.5}.prbar a{color:inherit}.brand{display:block;background:#fff;color:#111;font-weight:700;text-decoration:none;padding:8px max(4vw,16px);border-bottom:2px solid #111;font-size:15px}</style>
+<div class="prbar">当サイトはアフィリエイト広告（PR）を利用しています。<a href="../privacy.html">詳しくはこちら</a></div>
+<a class="brand" href="../">← みるみる診断（ほかの診断）</a>
+
+<style>
+.top{background:var(--field);color:var(--fieldink);padding:clamp(28px,5vw,56px) 0 clamp(32px,5vw,56px);position:relative;overflow:hidden}
+.top .kick{font-weight:700;font-size:14px;opacity:.85;margin:0 0 10px}
+.top h1{font-size:clamp(34px,8vw,54px)}
+.top .lead{margin:16px 0 22px;max-width:34em}
+.rack{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(6px,1.5vw,12px);margin:26px 0 28px}
+.rack .ic{aspect-ratio:1;border-radius:var(--r);background:var(--slot);display:grid;place-items:center;padding:10%;animation:bob 3.2s ease-in-out infinite}
+.rack .ic svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.rack .ic:nth-child(2n){animation-delay:-1.6s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;opacity:.85}
+</style>
+<header class="top" id="top">
+  <div class="wrap">
+    <p class="kick" id="kick"></p>
+    <h1 id="ttl"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="rack" id="rack" aria-hidden="true"></div>
+    <button class="btn main" id="go">診断をはじめる</button>
+    <div class="meta"><span id="qn"></span><span>所要時間 約1分</span><span>登録不要</span></div>
+  </div>
+</header>
+
+<style>
+.quiz{padding-block:clamp(24px,5vw,48px) 64px}
+.bar{height:10px;border-radius:99px;background:var(--slot);overflow:hidden;margin:6px 0 22px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .35s}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+.qt{font-size:clamp(22px,5vw,30px);margin:6px 0 22px}
+.chs{display:grid;gap:12px}
+.ch{text-align:start;width:100%;min-height:60px;padding:14px 18px;border-radius:var(--r);border:2px solid var(--line);background:var(--card);color:var(--cardink);font:inherit;font-size:17px;display:flex;gap:14px;align-items:center;transition:transform .12s,border-color .12s}
+.ch b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--slot);color:var(--ink);font-size:14px}
+.ch:hover{border-color:var(--acc);transform:translateX(3px)}
+.back{background:none;border:0;color:inherit;text-decoration:underline;padding:12px 0;min-height:44px;font-size:15px}
+</style>
+<main class="quiz wrap" id="quiz" hidden>
+  <div class="qhead"><span id="qnum"></span><button class="back" id="back">ひとつ戻る</button></div>
+  <div class="bar"><i id="prog"></i></div>
+  <h2 class="qt" id="qt"></h2>
+  <div class="chs" id="chs"></div>
+</main>
+
+<style>
+.reveal{min-height:70vh;display:grid;place-items:center;text-align:center;padding:40px 16px}
+.orb{width:min(220px,60vw);aspect-ratio:1;border-radius:50%;margin:0 auto 24px;background:radial-gradient(circle at 50% 45%,var(--acc),transparent 62%);animation:pulse .5s ease-in-out infinite alternate}
+@keyframes pulse{to{transform:scale(1.12);opacity:.7}}
+.reveal p{font-family:var(--fh);font-size:24px;margin:0}
+</style>
+<section class="reveal" id="reveal" hidden><div><div class="orb"></div><p id="revtxt"></p></div></section>
+
+<style>
+.res{padding-block:clamp(20px,4vw,40px) 40px}
+.shared{background:var(--slot);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;font-size:15px}
+.card{background:var(--card);color:var(--cardink);border-radius:calc(var(--r) + 6px);overflow:hidden;box-shadow:0 10px 0 var(--shadow);animation:pop .55s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.card .hero{background:var(--field);color:var(--fieldink);padding:22px 22px 26px;text-align:center;position:relative}
+.card .lbl{font-size:15px;font-weight:700;opacity:.9}
+.card .big{width:min(200px,52vw);aspect-ratio:1;margin:12px auto 8px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.28))}
+.card .big svg{width:100%;height:100%}
+.card h2{font-size:clamp(34px,9vw,52px)}
+.card .alias{font-family:var(--fh);font-size:clamp(18px,4.4vw,22px);margin-top:8px;color:var(--acc)}
+.stars{letter-spacing:3px;font-size:20px;margin-top:6px;color:var(--acc)}
+.stars span{opacity:.3}
+.card .body{padding:22px clamp(18px,4vw,32px) 28px}
+.card .desc{font-size:17px;margin:0 0 18px}
+.card h3{font-size:18px;margin:22px 0 10px}
+.traits{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.traits li{padding:10px 14px;border-radius:var(--r);background:var(--slot2)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--r);background:var(--slot2);color:inherit;text-decoration:none;font-weight:700;min-height:64px}
+.pair a svg{width:44px;height:44px;flex:none}
+.pair small{display:block;font-weight:400;font-size:13px;opacity:.75}
+.stats{display:grid;gap:8px}
+.stat{display:grid;grid-template-columns:5.8em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.stat .tr{height:12px;border-radius:99px;background:var(--slot2);overflow:hidden}
+.stat .tr i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.stat span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.picks{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:p}
+.picks li{display:grid;gap:4px;padding:14px 14px 14px 52px;border-radius:var(--r);background:var(--slot2);position:relative;counter-increment:p}
+.picks li::before{content:counter(p);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--accink);display:grid;place-items:center;font-weight:700;font-size:14px}
+.picks b{font-size:17px}.picks span{font-size:15px}.picks .btn{justify-self:start;margin-top:6px;min-height:44px;font-size:15px}
+.picks .tag,.pr .tag{display:inline-block;font-size:12px;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-inline-end:6px;opacity:.8}
+.pr{margin-top:18px;padding:14px;border:2px dashed var(--line);border-radius:var(--r)}
+.pr a{color:inherit;font-weight:700}
+.pr .tag{display:inline-block;font-size:12px;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-inline-end:6px;opacity:.8}
+.share{margin-top:28px;text-align:center}
+.share img{width:100%;border-radius:var(--r);display:block;margin:10px 0 6px;border:2px solid var(--line)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:9}
+</style>
+<main class="res wrap" id="res" hidden>
+  <div class="shared" id="sharedNote" hidden></div>
+  <p id="go2wrap" style="margin:0 0 16px"><button class="btn main" id="go2" hidden>自分も診断してみる</button></p>
+  <article class="card" id="card"></article>
+  <section id="mm-ads" aria-label="広告" hidden></section>
+  <div class="share">
+    <p class="small" id="imgNote">結果画像（長押し・右クリックで保存できます）</p>
+    <img id="shot" alt="診断結果のシェア用画像">
+    <div class="acts">
+      <a class="btn main" id="tw" target="_blank" rel="noopener">Xでシェア</a>
+      <button class="btn" id="copy">結果文をコピー</button>
+      <button class="btn" id="again">もう一度診断する</button>
+    </div>
+  </div>
+  <div id="mm-adsense-result" hidden></div>
+</main>
+
+<style>
+.dex{padding-block:8px 48px}
+.dex h2{font-size:24px;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
+.grid a{display:grid;justify-items:center;gap:4px;padding:12px 6px;border-radius:var(--r);background:var(--slot);color:inherit;text-decoration:none;font-size:13px;font-weight:700;text-align:center}
+.grid a svg{width:56px;height:56px}
+.grid a.no svg{filter:brightness(0) opacity(.35)}
+.grid a.no{opacity:.75}
+.series{margin-top:28px}
+.series a{display:block;padding:14px 16px;margin-top:8px;border-radius:var(--r);background:var(--card);color:var(--cardink);font-weight:700;text-decoration:none;border:2px solid var(--line)}
+footer{padding-block:24px 40px;font-size:13px;opacity:.7;text-align:center}
+</style>
+<section class="dex wrap" id="dex">
+  <h2 id="dexTtl"></h2>
+  <p class="small" id="dexNote"></p>
+  <div class="grid" id="grid"></div>
+  <div class="series" id="series" hidden><h2>ほかの診断もどうぞ</h2><div id="serList"></div></div>
+</section>
+<footer class="wrap"><p>この診断はエンターテインメントです。結果は気軽に楽しんでください。</p><p><a href="../" style="color:inherit">みるみる診断 トップ</a>　<a href="../privacy.html" style="color:inherit">プライバシーポリシー・広告について</a></p><p id="copyr"></p></footer>
+<div class="toast" id="toast" hidden></div>
+
+<script>window.__mmq=[];function MM(t,r,m){var e={t:t,r:r,m:m};try{window.__mmOn?window.__mmOn(e):window.__mmq.push(e)}catch(x){}}</script>
+<script>
+const D = {"key":"manga","kicker":"みるみる診断","title":"あなたが今読みたい漫画診断","lead":"今の気分と好みから、12ジャンルの中で「今のあなた」に刺さる漫画のタイプと、おすすめの3作品を紹介します。","resultLabel":"今のあなたが読みたいのは","aliasLabel":"","revealText":"本棚を探しています…","traitTitle":"こんな気分のあなたに","picksTitle":"今のあなたにおすすめの3作","pairTitle":"ほかのジャンルも","goodLabel":"次に読むなら","rivalLabel":"気分を変えるなら","dexTitle":"ジャンル図鑑","noRare":true,"shareText":"今の私が読みたい漫画は「{name}」でした！ {alias}","tags":["漫画診断"],"theme":{"scheme":"light","radius":"12px","fh":"\"RocknRoll One\",\"Hiragino Sans\",\"Yu Gothic\",sans-serif","fb":"\"Zen Kaku Gothic New\",\"Hiragino Sans\",\"Yu Gothic\",sans-serif","fontUrl":"https://fonts.googleapis.com/css2?family=RocknRoll+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap","c":{"bg":"#ffffff","ink":"#111111","field":"#ffd500","fieldink":"#111111","card":"#ffffff","cardink":"#111111","acc":"#e6002d","accink":"#ffffff","slot":"rgba(17,17,17,.07)","slot2":"#fff7cc","line":"#111111","shadow":"#111111"},"icon":{"d":"#111111","l":"#ffffff","b":"#e6002d"}},"questions":[{"q":"今の気分は？","a":[{"t":"スカッとしたい","s":{"battle":2,"sports":1}},{"t":"泣いてすっきりしたい","s":{"tears":2,"work":1}},{"t":"ほっこりしたい","s":{"healing":2,"food":1}},{"t":"ゾクッとしたい","s":{"horror":2,"brain":1}}]},{"q":"読むのにかけられる時間は？","a":[{"t":"寝る前に少しだけ","s":{"food":1,"healing":1}},{"t":"週末にまとめて","s":{"battle":2,"sports":1}},{"t":"止まらなくなって一気読みしたい","s":{"brain":2,"sf":1}},{"t":"長くじっくり付き合いたい","s":{"history":2,"fantasy":1}}]},{"q":"好きな主人公は？","a":[{"t":"まっすぐ努力する人","s":{"sports":2,"work":1}},{"t":"頭がきれる人","s":{"brain":2,"history":1}},{"t":"不器用だけど優しい人","s":{"tears":2,"romcom":1}},{"t":"ちょっと変わった人","s":{"fantasy":2,"sf":1}}]},{"q":"物語の舞台は？","a":[{"t":"学校","s":{"romcom":2,"sports":1}},{"t":"職場や街","s":{"work":2,"food":1}},{"t":"剣と魔法の世界","s":{"fantasy":2,"battle":1}},{"t":"遠い未来や宇宙","s":{"sf":2,"horror":1}}]},{"q":"最近ハマっているものは？","a":[{"t":"料理や食べ歩き","s":{"food":2,"healing":1}},{"t":"推し活","s":{"romcom":2,"sports":1}},{"t":"謎解きやミステリー","s":{"brain":2,"horror":1}},{"t":"歴史ものやドキュメンタリー","s":{"history":2,"sf":1}}]},{"q":"読み終わったあとに欲しいものは？","a":[{"t":"明日もがんばろうという気持ち","s":{"work":2,"sports":1}},{"t":"誰かと語りたくなる衝撃","s":{"sf":2,"brain":1}},{"t":"余韻と涙","s":{"tears":2,"food":1}},{"t":"にやにや","s":{"romcom":2,"healing":1}}]},{"q":"苦手なものは？","a":[{"t":"血が出るような描写","s":{"healing":1,"romcom":1,"food":1}},{"t":"恋愛が中心の話","s":{"battle":1,"history":1,"brain":1}},{"t":"長すぎる話","s":{"food":1,"horror":1,"tears":1}},{"t":"地味な展開","s":{"battle":1,"sf":1,"fantasy":1}}]},{"q":"映画を観るなら？","a":[{"t":"アクション","s":{"battle":2,"sports":1}},{"t":"ホラー","s":{"horror":2,"sf":1}},{"t":"ヒューマンドラマ","s":{"tears":2,"work":1}},{"t":"ファンタジー","s":{"fantasy":2,"healing":1}}]},{"q":"好きな言葉は？","a":[{"t":"努力は裏切らない","s":{"sports":2,"work":1}},{"t":"疑うことから始まる","s":{"horror":2,"brain":1}},{"t":"食べることは生きること","s":{"food":2,"healing":1}},{"t":"冒険はまだ終わらない","s":{"fantasy":2,"battle":1}}]},{"q":"漫画を読む場所は？","a":[{"t":"布団の中","s":{"healing":2,"romcom":1}},{"t":"通勤・通学の電車","s":{"work":2,"horror":1}},{"t":"カフェでのんびり","s":{"tears":1,"romcom":1,"food":1}},{"t":"休日の部屋で一気に","s":{"history":2,"sf":1}}]}],"results":[{"id":"battle","name":"王道バトル","alias":"胸が熱くなる展開で、スカッとしたいあなたへ","good":"sports","rival":"healing","c":{"b":"#e6002d"},"desc":"仲間、修行、強敵、そして逆転。わかっていても熱くなる王道の展開が、今のあなたのエネルギーになります。","traits":["もやもやを吹き飛ばしたい","仲間の絆に弱い","「ここで来るか！」の瞬間が好き"],"picks":[{"t":"鬼滅の刃","n":"家族を思う気持ちがまっすぐ胸に刺さる剣戟アクション。"},{"t":"鋼の錬金術師","n":"兄弟の旅と、緻密に組まれた物語。最後まで目が離せない。"},{"t":"僕のヒーローアカデミア","n":"力を持たずに生まれた少年がヒーローを目指す成長物語。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">闘\u003c/text>"},{"id":"brain","name":"頭脳戦・サスペンス","alias":"先が読めない展開に、思わず一気読み","good":"horror","rival":"healing","c":{"b":"#2b2b6e"},"desc":"騙し合い、駆け引き、どんでん返し。ページをめくる手が止まらない緊張感を、今のあなたは求めています。","traits":["予想を裏切られるのが好き","登場人物の狙いを考えながら読む","寝る前に読むと危険"],"picks":[{"t":"DEATH NOTE","n":"名前を書くと人が死ぬノートをめぐる、天才同士の頭脳戦。"},{"t":"約束のネバーランド","n":"子どもたちが知恵だけを武器に、ある場所からの脱出を目指す。"},{"t":"LIAR GAME","n":"お人好しの主人公が、騙し合いのゲームに巻き込まれていく。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">謎\u003c/text>"},{"id":"tears","name":"泣ける物語","alias":"思いきり泣いて、心を洗いたいあなたへ","good":"work","rival":"romcom","c":{"b":"#3d7fd9"},"desc":"誰かを想う気持ち、取り戻せない時間、そして前を向く力。読み終えたあと、少しだけ世界がやさしく見える作品が待っています。","traits":["最近ちょっと疲れている","余韻が残る話が好き","ティッシュを用意してから読む"],"picks":[{"t":"四月は君の嘘","n":"ピアノを弾けなくなった少年と、自由に音を奏でる少女の物語。"},{"t":"聲の形","n":"過去の過ちと向き合い、人とつながり直そうとする青春の物語。"},{"t":"葬送のフリーレン","n":"勇者の旅が終わったあとの「その先」を描く、静かな冒険譚。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">涙\u003c/text>"},{"id":"romcom","name":"ラブコメ","alias":"にやにやが止まらない時間を","good":"healing","rival":"horror","c":{"b":"#ff5c9a"},"desc":"すれ違い、意地の張り合い、不意打ちの一言。軽く読めて、気づけば顔がゆるんでいる。そんな甘酸っぱさが今のあなたにぴったりです。","traits":["気軽に笑いたい","じれったい関係が好き","推しカップルを見守りたい"],"picks":[{"t":"かぐや様は告らせたい","n":"好きと言ったら負け。天才二人の恋の頭脳戦コメディ。"},{"t":"古見さんは、コミュ症です。","n":"話すのが苦手な美少女と、友だち作りに奮闘する日々。"},{"t":"からかい上手の高木さん","n":"からかう少女とからかわれる少年の、短くて甘いやりとり。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">恋\u003c/text>"},{"id":"healing","name":"癒し・日常","alias":"何も起きないことが、いちばん嬉しい日に","good":"food","rival":"horror","c":{"b":"#4cae7a"},"desc":"大事件は起きないけれど、毎日がちょっと楽しくなる。読んでいるだけで呼吸がゆっくりになる、やさしい作品を選びました。","traits":["刺激より安心がほしい","季節の描写が好き","寝る前に1話ずつ読みたい"],"picks":[{"t":"よつばと！","n":"好奇心いっぱいの女の子の毎日が、とにかく楽しい。"},{"t":"ゆるキャン△","n":"冬のキャンプとごはんと景色。読むと外に出たくなる。"},{"t":"甘々と稲妻","n":"料理を通して近づいていく、親子と高校生のあたたかな食卓。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">和\u003c/text>"},{"id":"sports","name":"スポーツ","alias":"努力と仲間で、明日の元気をチャージ","good":"battle","rival":"brain","c":{"b":"#ff7a00"},"desc":"負けて、悔しくて、また練習する。勝ち負けの先にある成長が、読んでいるあなたの背中も押してくれます。","traits":["がんばっている人を応援したい","チームものが好き","試合の決着シーンで声が出る"],"picks":[{"t":"ハイキュー!!","n":"背の低い少年がバレーボールで「頂」を目指す、群像劇の傑作。"},{"t":"SLAM DUNK","n":"不良少年がバスケと出会う、何度読んでも熱い名作。"},{"t":"ブルーロック","n":"日本一のストライカーを決める、エゴむき出しのサッカーサバイバル。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">球\u003c/text>"},{"id":"horror","name":"ホラー・ダーク","alias":"背筋がひやりとする夜を楽しみたい","good":"brain","rival":"healing","c":{"b":"#3a1d2e"},"desc":"日常が少しずつ壊れていく怖さと、人間の奥にある闇。怖いのに、続きが気になって仕方がない作品を集めました。","traits":["怖いもの見たさが強い","重めの話でも平気","読後に考えこむのが好き"],"picks":[{"t":"寄生獣","n":"人間に寄生する生物と、右手を奪われた少年の奇妙な共存。"},{"t":"東京喰種トーキョーグール","n":"人を喰う存在になってしまった青年の、苦しみと葛藤。"},{"t":"チェンソーマン","n":"何が起きるかまったく読めない、勢いのあるダークアクション。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">怖\u003c/text>"},{"id":"fantasy","name":"異世界・ファンタジー","alias":"ここではないどこかへ、冒険に出かけよう","good":"sf","rival":"work","c":{"b":"#7a4fd6"},"desc":"見たことのない世界の、食べ物や生き物や魔法。ページを開くだけで遠くへ行ける作品が、今のあなたを待っています。","traits":["現実から少し離れたい","世界観の作り込みに弱い","設定資料を読むのも好き"],"picks":[{"t":"ダンジョン飯","n":"迷宮の魔物を料理して食べながら進む、異色の冒険グルメ。"},{"t":"魔法使いの嫁","n":"人ならざる魔法使いと少女の、美しくも不思議な日々。"},{"t":"転生したらスライムだった件","n":"スライムに転生した主人公が、仲間と国を作っていく。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">冒\u003c/text>"},{"id":"food","name":"グルメ","alias":"おなかと心を満たしたいあなたへ","good":"healing","rival":"horror","c":{"b":"#d9822b"},"desc":"一話ごとにおいしいものが出てきて、読み終えると何かを食べたくなる。気軽に読めて満足感のあるジャンルです。","traits":["おなかがすいている","1話完結で読みたい","作中の料理を作ってみたくなる"],"picks":[{"t":"孤独のグルメ","n":"一人で店に入り、ただ食べる。それだけなのに、なぜかおいしそう。"},{"t":"きのう何食べた？","n":"二人暮らしの毎日の食卓を描く、レシピも楽しい日常もの。"},{"t":"美味しんぼ","n":"食の奥深さを語り尽くす、グルメ漫画の金字塔。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">食\u003c/text>"},{"id":"work","name":"お仕事・成長","alias":"明日の自分を少しだけ好きになる","good":"tears","rival":"fantasy","c":{"b":"#1f8a8a"},"desc":"好きなことを仕事にする難しさ、それでも続ける理由。読んだあとに「自分もやってみよう」と思える作品です。","traits":["仕事や勉強に向き合っている","専門的な世界をのぞくのが好き","刺さるセリフをメモしたくなる"],"picks":[{"t":"宇宙兄弟","n":"兄弟の約束を胸に、宇宙飛行士を目指す大人の挑戦。"},{"t":"ブルーピリオド","n":"絵を描く楽しさに目覚めた高校生が、美大受験に挑む。"},{"t":"重版出来！","n":"漫画編集部を舞台に、一冊の本を届ける人たちの熱い仕事。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">働\u003c/text>"},{"id":"history","name":"歴史・時代もの","alias":"時代のうねりに、どっぷり浸かりたい","good":"battle","rival":"romcom","c":{"b":"#7a5530"},"desc":"国の興亡、戦う者たちの生き方。長い物語にどっぷり浸かって、読み終わるころには歴史が少し好きになっています。","traits":["長編でも苦にならない","人物の生き様に惹かれる","史実との違いも調べたくなる"],"picks":[{"t":"キングダム","n":"中華統一を目指す若き王と、天下の大将軍を夢見る少年。"},{"t":"ヴィンランド・サガ","n":"復讐から始まり、本当の戦士とは何かを問うヴァイキングの物語。"},{"t":"ゴールデンカムイ","n":"明治の北海道で金塊を追う、冒険とグルメと狩猟の物語。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">史\u003c/text>"},{"id":"sf","name":"SF・壮大な物語","alias":"世界の見え方が変わる体験を","good":"brain","rival":"food","c":{"b":"#14213d"},"desc":"大きな謎、張り巡らされた伏線、ひっくり返る世界。読み終えたあと誰かと語らずにはいられない、スケールの大きな作品です。","traits":["考察を読むのが好き","伏線回収に弱い","読み返して新しい発見をしたい"],"picks":[{"t":"進撃の巨人","n":"壁の中の人類と巨人。読み進めるほど物語の見え方が変わる。"},{"t":"AKIRA","n":"近未来の東京を舞台にした、今も色あせないSFの名作。"},{"t":"プラネテス","n":"宇宙のゴミを回収する人たちの、仕事と夢の物語。"}],"svg":"\u003cg stroke=\"{d}\" stroke-width=\"3\" stroke-linejoin=\"round\">\u003cpath d=\"M22 10 H76 Q82 10 82 16 V90 H28 Q22 90 22 84 Z\" fill=\"{b}\"/>\u003cpath d=\"M28 90 V80 H82\" fill=\"none\"/>\u003cpath d=\"M22 84 Q22 80 28 80\" fill=\"none\"/>\u003c/g>\u003ctext x=\"52\" y=\"46\" text-anchor=\"middle\" dominant-baseline=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"{l}\" font-family=\"RocknRoll One, Hiragino Sans, Yu Gothic, sans-serif\">宇\u003c/text>"}]};
+const SITE = {"name": "© みるみる診断", "url": "https://mirumiru-shindan.pages.dev/manga/", "series": []};
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R = Object.fromEntries(D.results.map(r => [r.id, r]));
+const C = D.theme.icon;
+const icon = id => {
+  const r = R[id];
+  return '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' + r.svg.replace(/\{(\w)\}/g, (m, k) => (r.c && r.c[k]) || C[k] || '#888') + '</svg>';
+};
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem('dex-' + D.key) || '[]'); } catch(e) { return []; } },
+  add(id){ try { const s = new Set(this.get()); s.add(id); localStorage.setItem('dex-' + D.key, JSON.stringify([...s])); } catch(e) {} }
+};
+
+// 表紙
+$('kick').textContent = D.kicker;
+$('ttl').textContent = D.title;
+$('lead').textContent = D.lead;
+$('qn').textContent = '全' + D.questions.length + '問';
+$('rack').innerHTML = D.results.slice(0, 12).map(r => '<div class="ic">' + icon(r.id) + '</div>').join('');
+$('dexTtl').textContent = D.dexTitle;
+$('copyr').textContent = SITE.name || '';
+if (SITE.series && SITE.series.length) {
+  $('series').hidden = false;
+  $('serList').innerHTML = SITE.series.filter(s => s.key !== D.key).map(s => '<a href="' + esc(s.href) + '">' + esc(s.title) + '</a>').join('');
+}
+
+let ans = [];
+let own = null;
+const show = v => { for (const k of ['quiz','reveal','res']) $(k).hidden = k !== v; $('top').hidden = v !== 'top'; scrollTo(0, 0); };
+
+function ask(){
+  const i = ans.length, q = D.questions[i];
+  $('qnum').textContent = 'Q' + (i + 1) + ' / ' + D.questions.length;
+  $('prog').style.width = (i / D.questions.length * 100) + '%';
+  $('back').style.visibility = i ? 'visible' : 'hidden';
+  $('qt').textContent = q.q;
+  $('chs').innerHTML = q.a.map((a, j) => '<button class="ch" data-j="' + j + '"><b>' + 'ABCD'[j] + '</b><span>' + esc(a.t) + '</span></button>').join('');
+}
+$('chs').addEventListener('click', e => {
+  const b = e.target.closest('.ch'); if (!b) return;
+  ans.push(+b.dataset.j);
+  if (ans.length < D.questions.length) ask(); else finish();
+});
+$('back').addEventListener('click', () => { ans.pop(); ask(); });
+$('go').addEventListener('click', () => { ans = []; MM('start'); show('quiz'); ask(); });
+$('again').addEventListener('click', () => { try { history.replaceState(null, '', location.pathname + location.search); } catch(e) {} ans = []; MM('start'); show('quiz'); ask(); });
+
+function judge(a){
+  const sc = {}, last = {};
+  D.results.forEach(r => { sc[r.id] = 0; last[r.id] = -1; });
+  a.forEach((j, i) => { const s = D.questions[i].a[j].s; for (const k in s) { sc[k] += s[k]; last[k] = i; } });
+  return D.results.map(r => r.id).sort((x, y) => sc[y] - sc[x] || last[y] - last[x])[0];
+}
+function seedOf(a){ let h = 7; for (const j of a) h = (h * 31 + j + 1) % 100003; return h; }
+
+function finish(){
+  const id = judge(ans); MM('complete', id);
+  show('reveal');
+  $('revtxt').textContent = D.revealText;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => { own = id; location.hash = 'r-' + id; render(id, seedOf(ans), 'own'); }, reduce ? 0 : 1500);
+}
+
+function render(id, seed, mode){
+  const r = R[id]; MM('result', id, mode);
+  if (mode === 'own') store.add(id);
+  $('sharedNote').hidden = mode === 'own';
+  $('sharedNote').textContent = mode === 'shared' ? '友だちの診断結果です。あなたの結果も見てみませんか？' : '図鑑から表示しています。';
+  $('go2').hidden = mode === 'own';
+  const stars = D.noRare ? '' : '<div class="stars" aria-label="レア度' + r.rare + '">' + '★'.repeat(r.rare) + '<span>' + '★'.repeat(5 - r.rare) + '</span></div>';
+  let stats = '';
+  if (D.statLabels && r.st) {
+    stats = '<h3>' + esc(D.statTitle || 'ステータス') + '</h3><div class="stats">' + r.st.map((v, i) => {
+      const n = Math.max(5, Math.min(99, v + ((seed >> i) % 11) - 5));
+      return '<div class="stat"><span>' + esc(D.statLabels[i]) + '</span><div class="tr"><i style="width:' + n + '%"></i></div><span>' + n + '</span></div>';
+    }).join('') + '</div>';
+  }
+  const picks = r.picks ? '<h3>' + esc(D.picksTitle || 'おすすめ') + '</h3><ol class="picks">' + r.picks.map(k => '<li><b>' + esc(k.t) + '</b><span>' + esc(k.n) + '</span>' + (k.url ? '<a class="btn" href="' + esc(k.url) + '" target="_blank" rel="noopener sponsored"><span class="tag">PR</span>' + esc(k.label || '試し読みする') + '</a>' : '') + '</li>').join('') + '</ol>' : '';
+  const pair = (rid, lab) => '<a href="#r-' + rid + '">' + icon(rid) + '<span><small>' + esc(lab) + '</small>' + esc(R[rid].name) + '</span></a>';
+  const pr = r.pr ? '<div class="pr"><span class="tag">PR</span>' + esc(r.pr.lead || '') + ' <a href="' + esc(r.pr.url) + '" target="_blank" rel="noopener sponsored">' + esc(r.pr.label) + '</a></div>' : '';
+  $('card').innerHTML =
+    '<div class="hero"><div class="lbl">' + esc(D.resultLabel) + '</div><div class="big">' + icon(id) + '</div><h2>' + esc(r.name) + '</h2>' +
+    '<div class="alias">' + (D.aliasLabel ? esc(D.aliasLabel) + '「' + esc(r.alias) + '」' : esc(r.alias)) + '</div>' + stars + '</div>' +
+    '<div class="body"><p class="desc">' + esc(r.desc) + '</p><h3>' + esc(D.traitTitle) + '</h3><ul class="traits">' + r.traits.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
+    stats + picks + '<h3>' + esc(D.pairTitle) + '</h3><div class="pair">' + pair(r.good, D.goodLabel) + pair(r.rival, D.rivalLabel) + '</div>' + pr + '</div>';
+  const txt = D.shareText.replace('{name}', r.name).replace('{alias}', r.alias);
+  const url = SITE.url ? SITE.url + '#r-' + id : '';
+  $('tw').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(txt + (D.tags ? '\n' + D.tags.map(t => '#' + t).join(' ') : '')) + (url ? '&url=' + encodeURIComponent(url) : '');
+  $('copy').onclick = () => { navigator.clipboard.writeText(txt + (url ? '\n' + url : '')).then(() => toast('コピーしました'), () => toast('コピーできませんでした')); };
+  show('res');
+  drawDex();
+  shot(r).catch(() => { $('shot').hidden = true; $('imgNote').hidden = true; });
+}
+
+async function shot(r){
+  const W = 1200, H = 630, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), T = D.theme.c;
+  try { await document.fonts.ready; } catch(e) {}
+  g.fillStyle = T.field; g.fillRect(0, 0, W, H);
+  g.fillStyle = T.slot; g.beginPath(); g.arc(300, 315, 230, 0, 7); g.fill();
+  const img = new Image();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(icon(r.id).replace('<svg ', '<svg width="380" height="380" '));
+  await img.decode();
+  g.drawImage(img, 110, 125, 380, 380);
+  const fh = getComputedStyle(document.documentElement).getPropertyValue('--fh');
+  g.fillStyle = T.fieldink; g.textBaseline = 'top';
+  g.font = '700 34px ' + fh; g.fillText(D.resultLabel, 560, 120);
+  let fs = 110; g.font = fs + 'px ' + fh;
+  while (g.measureText(r.name).width > 590 && fs > 50) { fs -= 6; g.font = fs + 'px ' + fh; }
+  g.fillText(r.name, 556, 180);
+  g.fillStyle = T.acc; const al = D.aliasLabel ? '「' + r.alias + '」' : r.alias; let as = 40; g.font = as + 'px ' + fh;
+  while (g.measureText(al).width > 610 && as > 22) { as -= 2; g.font = as + 'px ' + fh; }
+  g.fillText(al, D.aliasLabel ? 545 : 560, 205 + fs);
+  if (!D.noRare) { g.font = '44px sans-serif'; g.fillText('★'.repeat(r.rare), 562, 275 + fs);
+  g.globalAlpha = .3; g.fillText('★'.repeat(5 - r.rare), 562 + g.measureText('★'.repeat(r.rare)).width, 275 + fs); g.globalAlpha = 1; }
+  g.fillStyle = T.fieldink; g.font = '700 28px ' + fh; g.fillText(D.title, 560, 545);
+  $('shot').src = cv.toDataURL('image/png'); $('shot').hidden = false; $('imgNote').hidden = false;
+}
+
+function drawDex(){
+  const got = new Set(store.get());
+  $('dexNote').textContent = got.size + ' / ' + D.results.length + ' 種類を発見。結果をタップすると説明が読めます。';
+  $('grid').innerHTML = D.results.map(r => '<a href="#r-' + r.id + '"' + (got.has(r.id) ? '' : ' class="no"') + '>' + icon(r.id) + '<span>' + (got.has(r.id) ? esc(r.name) : '？？？') + '</span></a>').join('');
+}
+
+function toast(m){ const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 1800); }
+
+function route(first){
+  const m = location.hash.match(/^#r-([a-z0-9-]+)$/);
+  if (m && R[m[1]]) { if (m[1] === own && !first) { own = null; return; } render(m[1], 0, first ? 'shared' : 'view'); }
+  else { show('top'); drawDex(); }
+}
+addEventListener('hashchange', () => route(false));
+$('go2').addEventListener('click', () => { ans = []; MM('start'); show('quiz'); ask(); });
+route(true);
+}
+</script>
+</body>
+</html>
