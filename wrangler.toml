@@ -1,0 +1,13 @@
+name = "mirumiru-shindan-git"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-09"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mirumiru-ads"
+database_id = "6181f40b-62d5-48e2-8989-7eaf0ce102de"
+
+[[d1_databases]]
+binding = "STATS"
+database_name = "mirumiru-stats"
+database_id = "378c0064-11f5-4ea9-9940-d1e041220cb2"
