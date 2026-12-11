@@ -1,0 +1,108 @@
+{
+  "siteName": "みるみる診断",
+  "siteDir": "../..",
+  "exclude": [
+    "_worker.js",
+    "_headers",
+    "wrangler.toml",
+    "admin",
+    "tools",
+    "CLAUDE.md",
+    ".git",
+    ".github",
+    ".preview-out",
+    "node_modules"
+  ],
+  "banner": "【プレビュー】公開前の確認用ページです。広告は表示例です。",
+  "viewports": {
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 2,
+      "isMobile": true,
+      "hasTouch": true
+    },
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "deviceScaleFactor": 1
+    }
+  },
+  "mocks": {
+    "/api/e": {
+      "ok": true
+    },
+    "/api/ads": {
+      "ads": [
+        {
+          "id": 1,
+          "name": "楽天市場で作品を探す",
+          "intro": "結果に出てきた作品をチェック",
+          "description": "楽天市場の検索結果ページが開きます",
+          "url": "https://example.com/",
+          "image": "sample:商品画像:#bf0000"
+        },
+        {
+          "id": 2,
+          "name": "漫画全巻ドットコム",
+          "intro": "気になった作品を全巻セットでまとめ読み",
+          "description": "コミックの全巻セットを扱う通販サイトです",
+          "url": "https://example.com/",
+          "image": "sample:全巻セット:#1d4ed8"
+        },
+        {
+          "id": 3,
+          "name": "ABEMAプレミアム",
+          "intro": "アニメ化された作品を映像で楽しむなら",
+          "description": "アニメなどが見られる動画配信サービスです",
+          "url": "https://example.com/",
+          "image": "sample:動画配信:#15803d"
+        }
+      ],
+      "adsense": null
+    }
+  },
+  "cards": [
+    {
+      "id": "top",
+      "page": "index.html",
+      "title": "トップページ",
+      "summary": "サイトの入口です。診断の一覧が見やすいか、文字が切れていないか見てください。"
+    },
+    {
+      "id": "manga-start",
+      "page": "manga/index.html",
+      "title": "漫画診断：はじめの画面",
+      "summary": "診断を始める前の画面です。何の診断か、すぐ分かるか見てください。"
+    },
+    {
+      "id": "manga-result",
+      "page": "manga/index.html",
+      "title": "漫画診断：結果画面",
+      "summary": "質問に全部答えたあとの結果です。結果の見せ方と、下に出る広告（表示例）の並びを見てください。",
+      "steps": [
+        {
+          "click": "#go"
+        },
+        {
+          "clickUntil": "#chs .ch",
+          "until": "#reveal:not([hidden]), #res:not([hidden])",
+          "max": 40
+        },
+        {
+          "waitFor": "#res:not([hidden])"
+        },
+        {
+          "wait": 1500
+        }
+      ],
+      "shot": "#res"
+    },
+    {
+      "id": "privacy",
+      "page": "privacy.html",
+      "title": "プライバシーポリシー",
+      "summary": "文章のページです。読みやすさと抜けている項目がないか見てください。"
+    }
+  ]
+}

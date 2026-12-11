@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サイトプレビュー</title>
+<meta name="claude:search" content="制作中のウェブサイトを公開前に確認するためのプレビューとレビュー画面。各ページのスマホ・PC表示のスクリーンショットをカードで見て、右スワイプでOK、左スワイプで直してほしいとコメント付きで判定できる。実際のサイトを画面内で触って確かめるタブもある。Tinder風のレビューデッキ、校正刷りのチェック表のような道具。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 作業道具。短く、はっきり。判定は一目で分かるスタンプで。
+   IDEA: 印刷所の校正刷り。1枚ずつ確認して「OK」「直し」の判子を押す。
+   PICTURE: 画面いっぱいのスクリーンショットのカード。傾けると判子が浮かぶ。
+   COLOUR and TYPE: 白い紙と墨、OK は藍、直しは朱、あとでは黄。Zen Kaku Gothic New。
+   LAYOUT: 上に細い帯とタブ、中央にカード、下に操作。PCでは中央 460px の列。 */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#121214);--paper:light-dark(#fff,#1d1d21);--ink:light-dark(#16171b,#f1f0ec);--mute:light-dark(#6a6b70,#a3a3a9);--line:light-dark(#dcdad4,#34343a);--ok:#1f5fd1;--ng:#e0233a;--later:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.top{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--paper);padding:10px max(4vw,14px) 0}
+.top h1{margin:0;font-size:17px;font-weight:900;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.top h1 small{font-weight:400;font-size:13px;opacity:.75}
+.prog{height:4px;background:color-mix(in srgb,var(--paper) 25%,transparent);border-radius:2px;margin:8px 0 0;overflow:hidden}.prog i{display:block;height:100%;background:var(--later);transition:width .3s}
+.tabs{display:flex;gap:4px;margin-top:6px}
+.tabs a{flex:1;text-align:center;padding:10px 4px;color:inherit;text-decoration:none;font-size:14px;font-weight:700;opacity:.65;border-bottom:3px solid transparent;min-height:44px}
+.tabs a[aria-current]{opacity:1;border-color:var(--later)}
+main{max-width:480px;margin:0 auto;padding:14px 14px 40px}
+main.wide{max-width:none}
+.view[hidden]{display:none!important}
+/* deck */
+.stack{position:relative;height:min(62vh,560px)}
+.card{position:absolute;inset:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px rgb(0 0 0/.12);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s}
+.card.under{transform:scale(.95) translateY(12px);opacity:.7}
+.card.drag{transition:none}
+.shot{position:absolute;inset:0 0 0 0;overflow:auto;background:light-dark(#e9e7e2,#0c0c0e)}
+.shot img{display:block;width:100%;height:auto;pointer-events:none}
+.shot .none{display:grid;place-items:center;height:100%;color:var(--mute);padding:20px;text-align:center}
+.vp{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:rgb(0 0 0/.6);color:#fff;border-radius:99px;padding:3px;z-index:2}
+.vp button{border:0;background:none;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;color:#fff;min-height:32px}
+.vp button[aria-pressed=true]{background:#fff;color:#111}
+.stamp{position:absolute;top:58px;padding:4px 14px;border:5px solid;border-radius:10px;font-size:34px;font-weight:900;letter-spacing:.06em;opacity:0;z-index:3;pointer-events:none;background:color-mix(in srgb,var(--paper) 70%,transparent)}
+.stamp.ok{left:18px;color:var(--ok);transform:rotate(-14deg)}
+.stamp.ng{right:18px;color:var(--ng);transform:rotate(14deg)}
+.info{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.info h2{margin:0 0 4px;font-size:20px;line-height:1.3;text-wrap:balance}
+.info p{margin:0;color:var(--mute);font-size:15px}
+.page{font-size:13px;color:var(--mute);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.page button{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;min-height:36px}
+.warn{margin-top:10px;background:light-dark(#fff3f4,#2a1417);border:1px solid color-mix(in srgb,var(--ng) 40%,transparent);border-radius:10px;padding:8px 10px;font-size:13px}
+.warn b{color:var(--ng)}
+.warn ul{margin:4px 0 0;padding-left:1.2em}
+textarea{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px;min-height:68px;resize:vertical}
+.ref{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;min-height:44px}
+.ref input{width:22px;height:22px;accent-color:var(--ok)}
+.acts{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;margin-top:12px}
+.acts button{border:0;border-radius:14px;min-height:56px;font-size:17px;font-weight:900;color:#fff}
+.b-ng{background:var(--ng)}.b-ok{background:var(--ok)}.b-later{background:var(--later);color:#111!important;padding:0 16px}
+.done{text-align:center;padding:40px 10px}
+.done h2{font-size:26px;margin:0 0 8px}
+.done p{color:var(--mute);margin:0 0 18px}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 16px;font-weight:700;min-height:44px}
+.note{font-size:13px;color:var(--mute);margin-top:14px;text-align:center}
+/* list */
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
+.row img{width:64px;height:96px;object-fit:cover;object-position:top;border-radius:8px;background:var(--bg)}
+.row h3{margin:0;font-size:16px;line-height:1.35}
+.row p{margin:4px 0 0;font-size:14px;color:var(--mute);overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:900;padding:2px 8px;border-radius:6px;color:#fff;margin-right:6px}
+.t-like{background:var(--ok)}.t-bad{background:var(--ng)}.t-later{background:var(--later);color:#111}.t-none{background:var(--mute)}
+.row .undo{border:1px solid var(--line);background:none;border-radius:10px;padding:6px 10px;font-size:13px;min-height:40px}
+/* site */
+.sitebar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:1240px;margin:0 auto 10px}
+.sitebar select{flex:1 1 200px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px 10px;font-size:16px;min-height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--paper);padding:8px 14px;font-weight:700;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.frame{margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgb(0 0 0/.12);transition:width .25s}
+.frame iframe{display:block;width:100%;height:calc(100vh - 190px);min-height:480px;border:0;background:#fff}
+@media (prefers-reduced-motion:reduce){.card,.prog i,.frame{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1><span id="site">サイトプレビュー</span><small id="rev"></small></h1>
+  <div class="prog" aria-hidden="true"><i id="bar" style="width:0"></i></div>
+  <nav class="tabs"><a href="#deck">スワイプ確認</a><a href="#list">一覧</a><a href="#site">サイトを触る</a></nav>
+</header>
+<main id="main">
+  <section class="view" id="v-deck">
+    <div class="stack" id="stack"></div>
+    <div id="panel"></div>
+  </section>
+  <section class="view" id="v-list" hidden>
+    <div id="rows"></div>
+    <div style="text-align:center;margin-top:16px"><button class="btn" id="copy">結果をコピー</button></div>
+    <p class="note" id="mode"></p>
+  </section>
+  <section class="view" id="v-site" hidden>
+    <div class="sitebar">
+      <select id="pg" aria-label="開くページ"></select>
+      <div class="seg" role="group" aria-label="表示幅"><button data-w="390" aria-pressed="true">スマホ</button><button data-w="768">タブレット</button><button data-w="100%">PC</button></div>
+    </div>
+    <div class="frame" id="frame" style="width:min(390px,100%)"><iframe id="ifr" title="プレビュー中のサイト"></iframe></div>
+    <p class="note">広告や計測はプレビュー用の見本で動いています。本番の動きとは一部ちがいます。</p>
+  </section>
+</main>
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent) || { site: 'サンプル', revision: '-', cards: [] };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LABEL = { like: 'OK', bad: '直して', later: 'あとで' };
+const docId = c => (D.revision + '__' + c.id).replace(/[^A-Za-z0-9_-]/g, '_');
+let reviews = {};          // card.id -> review
+let db = null;
+let vpIdx = 0;             // 0: mobile, 1: desktop
+const VPS = ['mobile', 'desktop'];
+const LS = 'site-preview:' + D.revision;
+
+$('site').textContent = D.site;
+$('rev').textContent = '版 ' + D.revision;
+document.title = D.site + ' プレビュー';
+
+// ---- 保存（db が使えれば共有保存、無ければこの端末に保存） -----------------
+function loadLocal() { try { reviews = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { reviews = {}; } }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify(reviews)); } catch (e) {} }
+loadLocal();
+async function put(card, r) {
+  if (r) reviews[card.id] = r; else delete reviews[card.id];
+  saveLocal(); render();
+  if (!db) return;
+  try {
+    const ref = db.doc('reviews/' + docId(card));
+    if (r) await ref.set(r); else await ref.delete();
+  } catch (e) { setMode('保存できませんでした。この端末にだけ残しています。「結果をコピー」で Claude に渡せます。'); }
+}
+function setMode(t) { $('mode').textContent = t; }
+setMode('保存先を確認しています…');
+(async () => {
+  const t = setTimeout(() => setMode('この端末にだけ保存しています。「結果をコピー」で Claude に渡せます。'), 10000);
+  try {
+    db = window.claude && await window.claude.use('db');
+  } catch (e) { db = null; }
+  if (!db) { clearTimeout(t); setMode('この端末にだけ保存しています。「結果をコピー」で Claude に渡せます。'); return; }
+  db.collection('reviews').where('revision', '==', D.revision).onSnapshot(snap => {
+    clearTimeout(t);
+    if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;
+    const next = {};
+    for (const d of snap.docs) { const v = d.data(); if (v && v.card) next[v.card] = v; }
+    reviews = next; saveLocal(); render();
+    setMode('判定は自動で保存され、Claude が読み取れます。');
+  }, () => { clearTimeout(t); setMode('保存先に接続できません。この端末にだけ保存しています。'); });
+})();
+
+// ---- スワイプ確認 ---------------------------------------------------------
+let laterSkip = new Set();
+function pending() { return D.cards.filter(c => !reviews[c.id] && !laterSkip.has(c.id)); }
+
+function shotHtml(c) {
+  const f = c.shots[VPS[vpIdx]] || c.shots[VPS[1 - vpIdx]];
+  return f ? '<img src="' + esc(f) + '" alt="' + esc(c.title) + 'の画面">' : '<div class="none">画面を撮影できませんでした。<br>「このページを触る」で確かめてください。</div>';
+}
+function cardHtml(c, under) {
+  return '<article class="card' + (under ? ' under' : '') + '" data-id="' + esc(c.id) + '">' +
+    '<div class="vp"><button data-vp="0" aria-pressed="' + (vpIdx === 0) + '">スマホ</button><button data-vp="1" aria-pressed="' + (vpIdx === 1) + '">PC</button></div>' +
+    '<div class="stamp ok">OK</div><div class="stamp ng">直して</div>' +
+    '<div class="shot">' + shotHtml(c) + '</div></article>';
+}
+function renderDeck() {
+  const list = pending();
+  const c = list[0];
+  if (!c) {
+    $('stack').innerHTML = '';
+    const n = Object.values(reviews).filter(r => r.verdict !== 'later').length;
+    const later = Object.values(reviews).filter(r => r.verdict === 'later').length;
+    $('panel').innerHTML = '<div class="done"><h2>' + (D.cards.length ? 'ひととおり確認しました' : 'カードがありません') + '</h2>' +
+      '<p>判定 ' + n + ' 件' + (later ? '・あとで ' + later + ' 件' : '') + '。Claude に「レビュー結果を見て」と伝えると修正に入ります。</p>' +
+      '<button class="btn" id="again">あとで にしたカードを見る</button></div>';
+    $('again').onclick = () => { laterSkip.clear(); for (const c of D.cards) if (reviews[c.id] && reviews[c.id].verdict === 'later') put(c, null); render(); };
+    return;
+  }
+  $('stack').innerHTML = (list[1] ? cardHtml(list[1], true) : '') + cardHtml(c);
+  const pr = c.problems || [];
+  $('panel').innerHTML = '<div class="info"><h2>' + esc(c.title) + '</h2><p>' + esc(c.summary) + '</p>' +
+    '<div class="page">' + esc(c.page) + '<button id="open">このページを触る</button></div>' +
+    (pr.length ? '<div class="warn"><b>自動チェックで気になった点 ' + pr.length + ' 件</b><ul>' + pr.slice(0, 5).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div>' : '') +
+    '<textarea id="cm" placeholder="気になったところ（なくてもOK）" aria-label="コメント"></textarea>' +
+    '<label class="ref"><input type="checkbox" id="star"> ★ 他のページもこの感じに揃えて（OK のとき）</label>' +
+    '<div class="acts"><button class="b-ng" id="ng">← 直して</button><button class="b-later" id="later">あとで</button><button class="b-ok" id="ok">OK →</button></div></div>' +
+    '<p class="note">カードを右へ払うと OK、左へ払うと 直して。画像はスクロールできます。</p>';
+  try { const d = sessionStorage.getItem('draft:' + c.id); if (d) $('cm').value = d; } catch (e) {}
+  $('cm').oninput = e => { try { sessionStorage.setItem('draft:' + c.id, e.target.value); } catch (x) {} };
+  $('open').onclick = () => { openSite(c.page); };
+  $('ok').onclick = () => decide(c, 'like');
+  $('ng').onclick = () => decide(c, 'bad');
+  $('later').onclick = () => decide(c, 'later');
+  bindCard(c);
+}
+function decide(c, verdict) {
+  const card = $('stack').querySelector('.card:not(.under)');
+  const cm = ($('cm') && $('cm').value.trim()) || '';
+  const r = { card: c.id, title: c.title, page: c.page, revision: D.revision, verdict, comment: cm,
+    reference: verdict === 'like' && !!($('star') && $('star').checked), at: new Date().toISOString(), handled: false };
+  if (verdict === 'later') laterSkip.add(c.id);
+  try { sessionStorage.removeItem('draft:' + c.id); } catch (e) {}
+  const fly = () => put(c, r);
+  if (card && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const dx = verdict === 'like' ? 1 : verdict === 'bad' ? -1 : 0;
+    card.style.transform = dx ? 'translateX(' + dx * 130 + '%) rotate(' + dx * 18 + 'deg)' : 'translateY(-120%)';
+    card.style.opacity = '0';
+    setTimeout(fly, 260);
+  } else fly();
+}
+function bindCard(c) {
+  const el = $('stack').querySelector('.card:not(.under)');
+  if (!el) return;
+  el.querySelectorAll('.vp button').forEach(b => b.onclick = e => { e.stopPropagation(); vpIdx = +b.dataset.vp; el.querySelector('.shot').innerHTML = shotHtml(c); el.querySelectorAll('.vp button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  let sx = 0, sy = 0, dx = 0, on = false, horiz = null;
+  const ok = el.querySelector('.stamp.ok'), ng = el.querySelector('.stamp.ng');
+  el.addEventListener('pointerdown', e => { if (e.target.closest('.vp')) return; on = true; horiz = null; sx = e.clientX; sy = e.clientY; dx = 0; });
+  el.addEventListener('pointermove', e => {
+    if (!on) return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (horiz === null && Math.hypot(mx, my) > 8) { horiz = Math.abs(mx) > Math.abs(my); if (horiz) { el.setPointerCapture(e.pointerId); el.classList.add('drag'); } }
+    if (!horiz) return;
+    dx = mx;
+    el.style.transform = 'translateX(' + dx + 'px) rotate(' + dx / 18 + 'deg)';
+    ok.style.opacity = Math.max(0, Math.min(1, dx / 100)); ng.style.opacity = Math.max(0, Math.min(1, -dx / 100));
+  });
+  const end = () => {
+    if (!on) return; on = false; el.classList.remove('drag');
+    if (horiz && Math.abs(dx) > 100) return decide(c, dx > 0 ? 'like' : 'bad');
+    el.style.transform = ''; ok.style.opacity = ng.style.opacity = 0;
+  };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+
+// ---- 一覧 ------------------------------------------------------------------
+function renderList() {
+  $('rows').innerHTML = D.cards.map(c => {
+    const r = reviews[c.id];
+    const v = r ? r.verdict : 'none';
+    const img = c.shots.mobile || c.shots.desktop;
+    return '<div class="row">' + (img ? '<img src="' + esc(img) + '" alt="">' : '<span></span>') +
+      '<div><h3><span class="tag t-' + v + '">' + (r ? LABEL[v] : '未確認') + '</span>' + esc(c.title) + (r && r.reference ? ' ★' : '') + '</h3>' +
+      '<p>' + (r && r.comment ? esc(r.comment) : esc(c.summary)) + '</p>' + (r && r.handled ? '<p>Claude が対応済み</p>' : '') + '</div>' +
+      (r ? '<button class="undo" data-undo="' + esc(c.id) + '">やり直す</button>' : '<span></span>') + '</div>';
+  }).join('');
+  $('rows').querySelectorAll('[data-undo]').forEach(b => b.onclick = () => { const c = D.cards.find(x => x.id === b.dataset.undo); laterSkip.delete(c.id); put(c, null); });
+}
+$('copy').onclick = async () => {
+  const out = { site: D.site, revision: D.revision, reviews: D.cards.map(c => reviews[c.id]).filter(Boolean) };
+  try { await navigator.clipboard.writeText(JSON.stringify(out, null, 2)); $('copy').textContent = 'コピーしました'; }
+  catch (e) { $('copy').textContent = 'コピーできませんでした'; }
+  setTimeout(() => $('copy').textContent = '結果をコピー', 2000);
+};
+
+// ---- サイトを触る ----------------------------------------------------------
+const pages = [...new Set(D.cards.map(c => c.page))];
+$('pg').innerHTML = pages.map(p => '<option value="' + esc(p) + '">' + esc((D.cards.find(c => c.page === p) || {}).title || p) + '（' + esc(p) + '）</option>').join('');
+$('pg').onchange = () => { $('ifr').src = 'site/' + $('pg').value; };
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('frame').style.width = b.dataset.w === '100%' ? '100%' : 'min(' + b.dataset.w + 'px,100%)';
+});
+function openSite(p) { $('pg').value = p; $('ifr').src = 'site/' + p; location.hash = 'site'; }
+
+// ---- 画面切り替え ----------------------------------------------------------
+function render() {
+  const done = D.cards.filter(c => reviews[c.id] && reviews[c.id].verdict !== 'later').length;
+  $('bar').style.width = (D.cards.length ? done / D.cards.length * 100 : 0) + '%';
+  renderDeck(); renderList();
+}
+function route() {
+  const v = ['deck', 'list', 'site'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'deck';
+  for (const n of ['deck', 'list', 'site']) $('v-' + n).hidden = n !== v;
+  document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + v));
+  $('main').classList.toggle('wide', v === 'site');
+  scrollTo(0, 0);
+  if (v === 'site' && !$('ifr').src && pages[0]) $('ifr').src = 'site/' + $('pg').value;
+}
+addEventListener('hashchange', route);
+render(); route();
+}
+</script>
+</body>
+</html>
